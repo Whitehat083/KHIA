@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KHIA - Preditor de Atividade Química</title>
+    <!-- CORREÇÃO #1: Garante que estamos usando o link dinâmico e correto para o CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        
+        <!-- Link para a ferramenta utilitária, agora com ícone e link corrigido -->
+        <div class="header-links">
+            <!-- CORREÇÃO #2: Usa url_for para o link da página do buscador de SMILES -->
+            <a href="{{ url_for('smiles_finder_page') }}">
+                <i class="fa-solid fa-magnifying-glass"></i> Encontrar Estrutura SMILES
+            </a>
+        </div>
+        
+        <!-- Cabeçalho Principal com Ícone -->
+        <div class="main-header" style="text-align: center; margin-bottom: 25px;">
+            <i class="fa-solid fa-atom fa-2x" style="color: var(--primary-color);"></i>
+            <h1>KHIA</h1>
+            <p style="margin-top: -10px; font-size: 1.1em; color: var(--subtle-text);">Knowledge in Chemistry via Artificial Intelligence</p>
+        </div>
+        
+        <!-- Descrição da etapa atual -->
+        <h2>Passo 1: Encontre seu Alvo Biológico</h2>
+        <p style="text-align: center;">
+            Comece buscando por um alvo (ex: uma proteína ou enzima) para o qual você deseja prever a atividade de compostos químicos.
+        </p>
+        
+        <!-- Formulário de Busca -->
+        <form action="{{ url_for('search') }}" method="post" style="margin-top: 30px;">
+            <label for="query-input">Nome do Alvo</label>
+            <!-- Apenas um ajuste fino no texto do placeholder para maior clareza -->
+            <input type-="text" id="query-input" name="query" placeholder="Use siglas ou nomes em inglês. Ex: EGFR, Acetylcholinesterase..." required>
+            
+            <!-- Botão de busca com ícone -->
+            <button type="submit">
+                <i class="fa-solid fa-search"></i> Buscar Alvo
+            </button>
+        </form>
+
+    </div>
+</body>
+</html>

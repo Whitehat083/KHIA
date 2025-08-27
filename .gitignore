@@ -1,0 +1,25 @@
+# ARQUIVO: .gitignore (Versão Definitiva)
+
+# Ambiente Virtual e dependências
+/venv/
+/khia_env/
+*.egg-info
+
+# Bancos de dados gerados
+*.db
+*.db-journal
+
+# Dados gerados pelos scripts (os maiores culpados)
+/data/raw/
+/data/processed/
+
+# Produtos de construção do PyInstaller
+/dist/
+/build/
+*.spec
+
+# Cache e arquivos de sistema
+__pycache__/
+.vscode/
+.DS_Store
+

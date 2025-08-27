@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KHIA - Selecionar Alvo</title>
+    <!-- Garante que estamos usando o link correto e à prova de falhas para o CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+
+        <!-- Link de Navegação Principal -->
+        <div class="header-links">
+             <a href="{{ url_for('index') }}" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i> Voltar para a Busca
+             </a>
+        </div>
+
+        <!-- Cabeçalho da Página -->
+        <h2>Passo 2: Selecione o Alvo Desejado</h2>
+        
+        {% if targets %}
+            <p style="text-align: center; margin-top: -20px; margin-bottom: 25px;">
+                Encontramos os seguintes resultados. Recomendamos a seleção de alvos de <strong><em>Homo sapiens</em></strong> para relevância farmacêutica.
+            </p>
+
+            <form action="{{ url_for('set_target') }}" method="post">
+                {% for target in targets %}
+                <!-- Usamos a label para envolver toda a div, tornando a área inteira clicável -->
+                <label for="{{ target.target_chembl_id }}" class="radio-option">
+                    <input type="radio" name="target_id" value="{{ target.target_chembl_id }}" id="{{ target.target_chembl_id }}" required>
+                    <!-- Conteúdo do Cartão -->
+                    <div class="target-info">
+                        <strong>{{ target.pref_name }}</strong> ({{ target.target_chembl_id }})
+                        <br>
+                        <small style="color: var(--subtle-text);">Organismo: <em>{{ target.organism }}</em></small>
+                    </div>
+                </label>
+                {% endfor %}
+                <button type="submit">
+                    <i class="fa-solid fa-cogs"></i> Criar/Carregar Modelo Para Este Alvo
+                </button>
+            </form>
+        {% else %}
+            <!-- Mensagem caso nenhum alvo seja encontrado -->
+            <div style="text-align: center;">
+                <p><strong>Nenhum alvo foi encontrado para a sua busca.</strong></p>
+                <p>Por favor, verifique o termo digitado e tente novamente.</p>
+                <a href="{{ url_for('index') }}" class="back-link" style="display: inline-block; padding: 10px 20px; background-color: var(--primary-color); color: white; border-radius: 8px;">Voltar</a>
+            </div>
+        {% endif %}
+
+    </div>
+</body>
+</html>

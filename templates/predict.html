@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KHIA - Predição para {{ target_name }}</title>
+    <!-- Garante que estamos usando o link correto e à prova de falhas para o CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        
+        <!-- Link de Navegação -->
+        <div class="header-links">
+            <a href="{{ url_for('index') }}" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i> Buscar Outro Alvo
+            </a>
+        </div>
+        
+        <!-- Cabeçalho Principal -->
+        <div class="main-header" style="text-align: center;">
+            <i class="fa-solid fa-flask-vial fa-2x" style="color: var(--primary-color);"></i>
+            <h1>Preditor de Atividade</h1>
+            <p style="margin-top: -10px; font-weight: 500;">
+                Alvo: <span style="color: var(--primary-color);">{{ target_name }}</span> ({{ target_id }})
+            </p>
+        </div>
+
+        <!-- Mensagem de Status (ex: modelo carregado, conversão de nome) -->
+        {% if status %}
+            <p class="status-message" style="text-align: center; font-style: italic; background-color: #f8f9fa; padding: 10px; border-radius: 8px;">{{ status }}</p>
+        {% endif %}
+
+        <!-- Formulário de Entrada -->
+        <form action="{{ url_for('run_prediction') }}" method="post" style="margin-top: 30px; border-top: 1px solid var(--border-color); padding-top: 25px;">
+            <label for="name_input">Opção 1: Digite um Nome ou Identificador</label>
+            <input type="text" id="name_input" name="name_input" placeholder="Ex: Aspirin, Gefitinib, H2O, C6H12O6...">
+
+            <p style="text-align: center; margin: 15px; font-weight: bold; color: var(--subtle-text);">OU</p>
+
+            <label for="smiles_textarea">Opção 2: Cole um ou mais SMILES diretamente</label>
+            <textarea id="smiles_textarea" name="smiles" rows="3" placeholder="Cole uma ou mais estruturas SMILES aqui, uma por linha..."></textarea>
+            
+            <button type="submit">
+                <i class="fa-solid fa-magnifying-glass-chart"></i> Analisar Molécula(s)
+            </button>
+        </form>
+        
+        <!-- Seção de Resultados (só aparece se houver resultados) -->
+        {% if results %}
+        <div class="results">
+            <h2>Resultados da Análise</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Estrutura (SMILES)</th>
+                        <th><i class="fa-solid fa-circle-check"></i> Previsão</th>
+                        <th><i class="fa-solid fa-chart-line"></i> Confiança</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for res in results %}
+                    <tr class="{% if res.prediction == 'ATIVA' %}active-row{% elif res.prediction == 'INATIVA' %}inactive-row{% else %}error-row{% endif %}">
+                        <td class="smiles-cell">{{ res.smiles }}</td>
+                        <td>{{ res.prediction }}</td>
+                        <td>{{ "%.2f"|format(res.confidence * 100) }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+    </div>
+</body>
+</html>

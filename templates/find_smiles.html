@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KHIA - Encontrar SMILES</title>
+    <!-- Garante que estamos usando o link correto e à prova de falhas para o CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+
+        <!-- Link de Navegação Principal -->
+        <div class="header-links">
+             <a href="{{ url_for('index') }}" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i> Voltar para a Predição Principal
+             </a>
+        </div>
+
+        <!-- Cabeçalho da Ferramenta -->
+        <div class="main-header" style="text-align: center; margin-bottom: 25px;">
+            <i class="fa-solid fa-wand-magic-sparkles fa-2x" style="color: var(--primary-color);"></i>
+            <h1>Ferramenta: Encontrar SMILES</h1>
+        </div>
+
+        <!-- Descrição da Ferramenta -->
+        <p style="text-align: center;">
+            Digite o nome comum, sinônimo ou fórmula de um composto químico para encontrar sua estrutura SMILES canônica.
+        </p>
+
+        <!-- Formulário de Busca -->
+        <form action="{{ url_for('run_smiles_finder') }}" method="post" style="margin-top: 30px; border-top: 1px solid var(--border-color); padding-top: 25px;">
+            <label for="compound-name-input">Nome, Sinônimo ou Fórmula</label>
+            <input type="text" id="compound-name-input" name="compound_name" placeholder="Ex: Gefitinib, H2O, Aspirin..." value="{{ query or '' }}" required>
+            
+            <button type="submit">
+                <i class="fa-solid fa-search"></i> Buscar SMILES
+            </button>
+        </form>
+
+        <!-- Bloco para exibir o resultado da busca (só aparece se houver resultado) -->
+        {% if result_message %}
+            <div class="result-box {% if 'Erro' in result_message %}result-error{% else %}result-success{% endif %}" style="margin-top: 30px; position: relative;">
+                <strong>Resultado para "{{ query }}":</strong>
+                
+                <!-- Condicional para exibir a estrutura ou a mensagem de erro -->
+                {% if 'Erro' in result_message %}
+                    <p style="margin-top: 10px; font-size: 1.1em;">{{ result_message }}</p>
+                {% else %}
+                    <!-- Mostra o SMILES e o botão de copiar -->
+                    <p id="smiles-result" style="margin-top: 10px; font-size: 1.1em; padding-right: 50px;">{{ result_message }}</p>
+                    <button id="copy-button" onclick="copyToClipboard()" title="Copiar para a área de transferência" style="position: absolute; top: 15px; right: 15px; width: 40px; height: 40px; padding: 0; font-size: 16px;">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                {% endif %}
+            </div>
+        {% endif %}
+
+    </div>
+
+    <!-- Script JavaScript para a funcionalidade de copiar -->
+    <script>
+        function copyToClipboard() {
+            // Pega o elemento que contém o texto SMILES
+            const smilesText = document.getElementById('smiles-result').innerText;
+            // Usa a API do navegador para copiar o texto
+            navigator.clipboard.writeText(smilesText).then(() => {
+                // Feedback visual para o usuário
+                const copyButton = document.getElementById('copy-button');
+                copyButton.innerHTML = '<i class="fa-solid fa-check"></i>'; // Muda para um ícone de "check"
+                setTimeout(() => {
+                    copyButton.innerHTML = '<i class="fa-regular fa-copy"></i>'; // Volta ao ícone original
+                }, 2000); // Volta ao normal depois de 2 segundos
+            }).catch(err => {
+                console.error('Falha ao copiar texto: ', err);
+            });
+        }
+    </script>
+
+</body>
+</html>

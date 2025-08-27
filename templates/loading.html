@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KHIA - Processando: {{ target_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container loading-container">
+        <div class="main-header" style="text-align: center;">
+            <i class="fa-solid fa-atom fa-spin fa-2x" style="color: var(--primary-color);"></i>
+            <h1>Construindo Conhecimento</h1>
+            <p style="margin-top: -10px;">Analisando dados para: <strong style="color: var(--primary-color);">{{ target_name }}</strong></p>
+        </div>
+
+        <!-- A Nova Lista de Etapas -->
+        <ul class="loading-steps">
+            <li id="step-1" class="loading-step">
+                <span class="step-icon"><i class="fa-solid fa-database"></i></span>
+                Coletando dados do ChEMBL
+            </li>
+            <li id="step-2" class="loading-step">
+                <span class="step-icon"><i class="fa-solid fa-filter"></i></span>
+                Processando e limpando moléculas
+            </li>
+            <li id="step-3" class="loading-step">
+                <span class="step-icon"><i class="fa-solid fa-fingerprint"></i></span>
+                Gerando fingerprints moleculares
+            </li>
+            <li id="step-4" class="loading-step">
+                <span class="step-icon"><i class="fa-solid fa-brain"></i></span>
+                Treinando o modelo de Inteligência Artificial
+            </li>
+            <li id="step-5" class="loading-step">
+                <span class="step-icon"><i class="fa-solid fa-save"></i></span>
+                Finalizando e salvando
+            </li>
+        </ul>
+        
+        <p id="status-message" style="font-style: italic; text-align: center; margin-top: 20px;">
+            Iniciando...
+        </p>
+    </div>
+
+    <!-- JavaScript Aprimorado -->
+    <script>
+        function updateStepUI(message) {
+            // Primeiro, remove a classe 'current' de todas as etapas
+            document.querySelectorAll('.loading-step').forEach(step => step.classList.remove('current'));
+
+            // Agora, adiciona a classe 'current' na etapa correta com base na mensagem
+            if (message.startsWith('1/5')) {
+                document.getElementById('step-1').classList.add('current');
+            } else if (message.startsWith('2/5')) {
+                document.getElementById('step-2').classList.add('current');
+            } else if (message.startsWith('3/5')) {
+                document.getElementById('step-3').classList.add('current');
+            } else if (message.startsWith('4/5')) {
+                document.getElementById('step-4').classList.add('current');
+            } else if (message.startsWith('5/5')) {
+                document.getElementById('step-5').classList.add('current');
+            }
+        }
+    
+        function checkStatus() {
+            fetch("{{ url_for('task_status', task_id=target_id) }}")
+                .then(response => response.json())
+                .then(data => {
+                    const statusElement = document.getElementById('status-message');
+                    
+                    // Exibe a mensagem de status sem o prefixo numérico (ex: "1/5 - ")
+                    // Isso mantém a mensagem limpa enquanto a UI mostra o passo.
+                    const displayMessage = data.message.split(' - ')[1] || data.message;
+                    statusElement.textContent = displayMessage;
+                    
+                    // Chama a função para atualizar a interface da lista de etapas
+                    updateStepUI(data.message);
+                    
+                    if (data.status === 'complete') {
+                        clearInterval(pollingInterval);
+                        // Garante que o item final fique verde por um instante
+                        const finalStep = document.querySelector('.loading-step.current');
+                        if (finalStep) {
+                            finalStep.style.backgroundColor = 'var(--success-bg)';
+                            finalStep.style.borderColor = 'var(--success-border)';
+                        }
+                        statusElement.innerHTML = `<strong style="color: green;"><i class="fa-solid fa-check-circle"></i> Sucesso! Redirecionando...</strong>`;
+                        setTimeout(() => {
+                           window.location.href = "{{ url_for('predict_page') }}";
+                        }, 2000); // Espera 2 segundos antes de mudar
+                    } else if (data.status === 'failed') {
+                        clearInterval(pollingInterval);
+                        document.querySelector('.loading-step.current')?.classList.remove('current');
+                        statusElement.innerHTML = `<strong style="color: red;"><i class="fa-solid fa-times-circle"></i> Erro:</strong> ${data.message} <br><br><a href="{{ url_for('index') }}" class="back-link">Tentar novamente</a>`;
+                    }
+                });
+        }
+        
+        // Inicia o polling e a primeira chamada
+        checkStatus();
+        const pollingInterval = setInterval(checkStatus, 2500); // Podemos checar um pouco mais rápido
+
+        // Limpeza (boa prática)
+        window.addEventListener('beforeunload', () => { clearInterval(pollingInterval); });
+    </script>
+</body>
+</html>
